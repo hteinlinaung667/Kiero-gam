@@ -1,0 +1,575 @@
+<!DOCTYPE html>
+<html lang="my">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>အန်စာတုံး (အကြီး/အသေး & ဂဏန်း) ခန့်မှန်းဂိမ်း</title>
+    <!-- Tailwind CSS (Admin Panel) -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        :root {
+            --primary: #6C5CE7;
+            --primary-hover: #5A4AD1;
+            --success: #00B894;
+            --danger: #D63031;
+            --warning: #FDCB6E;
+            --bg-gradient: linear-gradient(135deg, #0F2027 0%, #203A43 50%, #2C5364 100%);
+            --card-bg: rgba(255, 255, 255, 0.98);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Pyidaungsu', 'Padauk', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background: var(--bg-gradient);
+            min-height: 100vh;
+            color: #2D3436;
+        }
+
+        .player-wrapper {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            background: var(--card-bg);
+            border-radius: 24px;
+            padding: 25px;
+            max-width: 480px;
+            width: 100%;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.4);
+            text-align: center;
+            position: relative;
+        }
+
+        /* Top Wallet Bar */
+        .wallet-card {
+            background: linear-gradient(135deg, #1E272C, #0F172A);
+            color: #FFF;
+            border-radius: 16px;
+            padding: 16px 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 8px 16px rgba(0,0,0,0.2);
+            position: relative;
+            border: 1px solid rgba(255,255,255,0.08);
+        }
+
+        /* Admin Quick Button with Notification Badge */
+        .admin-quick-btn {
+            position: absolute;
+            top: 12px;
+            right: 12px;
+            background: #6C5CE7;
+            color: white;
+            font-size: 11px;
+            font-weight: bold;
+            padding: 5px 12px;
+            border-radius: 20px;
+            border: none;
+            cursor: pointer;
+            box-shadow: 0 2px 8px rgba(108, 92, 231, 0.4);
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .admin-quick-btn:hover {
+            background: #5A4AD1;
+            transform: scale(1.05);
+        }
+
+        /* Notification Badge Style */
+        .notif-badge {
+            background: #D63031;
+            color: white;
+            font-size: 10px;
+            font-weight: 800;
+            padding: 2px 6px;
+            border-radius: 10px;
+            border: 1px solid #FFF;
+            animation: pulse-ring 1.5s infinite;
+        }
+
+        @keyframes pulse-ring {
+            0% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(214, 48, 49, 0.7); }
+            70% { transform: scale(1); box-shadow: 0 0 0 6px rgba(214, 48, 49, 0); }
+            100% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(214, 48, 49, 0); }
+        }
+
+        .wallet-title {
+            font-size: 12px;
+            color: #94A3B8;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            text-align: left;
+        }
+
+        .balance-display {
+            font-size: 26px;
+            font-weight: bold;
+            color: var(--warning);
+            margin: 4px 0 12px 0;
+            text-align: left;
+        }
+
+        .wallet-actions {
+            display: flex;
+            gap: 10px;
+        }
+
+        .wallet-btn {
+            flex: 1;
+            padding: 8px 0;
+            border: none;
+            border-radius: 10px;
+            font-size: 13px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .btn-deposit { background: var(--success); color: white; }
+        .btn-withdraw { background: #0984E3; color: white; }
+        .wallet-btn:hover { opacity: 0.9; transform: translateY(-1px); }
+
+        /* Game Title */
+        h1 { font-size: 22px; margin-bottom: 5px; color: #2D3436; }
+
+        /* 3D DICE & SHADOW DESIGN */
+        .dice-area {
+            height: 150px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            perspective: 800px;
+            margin: 10px 0;
+            position: relative;
+        }
+
+        .dice {
+            width: 90px;
+            height: 90px;
+            position: relative;
+            transform-style: preserve-3d;
+            transition: transform 1.2s cubic-bezier(0.175, 0.885, 0.32, 1.15);
+        }
+
+        .dice-face {
+            position: absolute;
+            width: 90px;
+            height: 90px;
+            background: linear-gradient(145deg, #FFFFFF 0%, #F0F3F8 100%);
+            border: 2px solid rgba(255, 255, 255, 0.9);
+            border-radius: 22px;
+            display: grid;
+            grid-template: repeat(3, 1fr) / repeat(3, 1fr);
+            padding: 10px;
+            box-shadow: 
+                inset 0 0 10px rgba(0, 0, 0, 0.08),
+                inset -3px -3px 8px rgba(0, 0, 0, 0.15),
+                inset 3px 3px 8px rgba(255, 255, 255, 1),
+                0 8px 20px rgba(0,0,0,0.2);
+            backface-visibility: hidden;
+        }
+
+        .dot {
+            width: 16px;
+            height: 16px;
+            background: radial-gradient(circle at 35% 35%, #434343, #000000);
+            border-radius: 50%;
+            align-self: center;
+            justify-self: center;
+            box-shadow: inset 1px 1px 2px rgba(255, 255, 255, 0.4), 0 2px 4px rgba(0, 0, 0, 0.3);
+        }
+
+        .dot.red {
+            background: radial-gradient(circle at 35% 35%, #FF5252, #B71C1C);
+            box-shadow: inset 1px 1px 2px rgba(255, 255, 255, 0.6), 0 0 8px rgba(229, 57, 53, 0.5);
+        }
+
+        .face-1 { transform: rotateY(0deg) translateZ(45px); }
+        .face-2 { transform: rotateY(90deg) translateZ(45px); }
+        .face-3 { transform: rotateY(180deg) translateZ(45px); }
+        .face-4 { transform: rotateY(-90deg) translateZ(45px); }
+        .face-5 { transform: rotateX(90deg) translateZ(45px); }
+        .face-6 { transform: rotateX(-90deg) translateZ(45px); }
+
+        .face-1 .dot:nth-child(1) { grid-area: 2 / 2; width: 22px; height: 22px; }
+        .face-2 .dot:nth-child(1) { grid-area: 1 / 1; }
+        .face-2 .dot:nth-child(2) { grid-area: 3 / 3; }
+        .face-3 .dot:nth-child(1) { grid-area: 1 / 1; }
+        .face-3 .dot:nth-child(2) { grid-area: 2 / 2; }
+        .face-3 .dot:nth-child(3) { grid-area: 3 / 3; }
+        .face-4 .dot:nth-child(1) { grid-area: 1 / 1; }
+        .face-4 .dot:nth-child(2) { grid-area: 1 / 3; }
+        .face-4 .dot:nth-child(3) { grid-area: 3 / 1; }
+        .face-4 .dot:nth-child(4) { grid-area: 3 / 3; }
+        .face-5 .dot:nth-child(1) { grid-area: 1 / 1; }
+        .face-5 .dot:nth-child(2) { grid-area: 1 / 3; }
+        .face-5 .dot:nth-child(3) { grid-area: 2 / 2; }
+        .face-5 .dot:nth-child(4) { grid-area: 3 / 1; }
+        .face-5 .dot:nth-child(5) { grid-area: 3 / 3; }
+        .face-6 .dot:nth-child(1) { grid-area: 1 / 1; }
+        .face-6 .dot:nth-child(2) { grid-area: 1 / 3; }
+        .face-6 .dot:nth-child(3) { grid-area: 2 / 1; }
+        .face-6 .dot:nth-child(4) { grid-area: 2 / 3; }
+        .face-6 .dot:nth-child(5) { grid-area: 3 / 1; }
+        .face-6 .dot:nth-child(6) { grid-area: 3 / 3; }
+
+        .dice-shadow {
+            width: 80px;
+            height: 18px;
+            background: rgba(0, 0, 0, 0.25);
+            border-radius: 50%;
+            margin-top: 15px;
+            filter: blur(6px);
+            transition: all 1.2s ease-out;
+        }
+
+        .section-label {
+            font-size: 13px;
+            font-weight: 600;
+            margin: 10px 0 6px 0;
+            color: #636E72;
+            text-align: left;
+        }
+
+        .big-small-selector {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 12px;
+        }
+
+        .bs-btn {
+            flex: 1;
+            padding: 12px 0;
+            background: #F1F2F6;
+            border: 2px solid transparent;
+            border-radius: 12px;
+            font-size: 15px;
+            font-weight: bold;
+            color: #2D3436;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .bs-btn span.sub {
+            font-size: 11px;
+            color: #7F8C8D;
+            margin-top: 2px;
+        }
+
+        .bs-btn.selected {
+            background: #00B894;
+            color: white;
+            border-color: #00A383;
+            box-shadow: 0 4px 10px rgba(0, 184, 148, 0.3);
+        }
+
+        .bs-btn.selected span.sub { color: #E8F8F5; }
+
+        .number-selector {
+            display: flex;
+            justify-content: space-between;
+            gap: 6px;
+            margin-bottom: 12px;
+        }
+
+        .num-btn {
+            flex: 1;
+            padding: 10px 0;
+            background: #F1F2F6;
+            border: 2px solid transparent;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: bold;
+            color: #2D3436;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .num-btn.selected {
+            background: var(--primary);
+            color: white;
+            border-color: var(--primary-hover);
+            box-shadow: 0 4px 10px rgba(108, 92, 231, 0.3);
+        }
+
+        .quick-bet-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 6px;
+            margin-bottom: 10px;
+        }
+
+        .quick-bet-btn {
+            padding: 8px 0;
+            background: #F1F2F6;
+            border: 1px solid #DFE6E9;
+            border-radius: 8px;
+            font-size: 13px;
+            font-weight: bold;
+            color: #2D3436;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .quick-bet-btn:hover, .quick-bet-btn.active {
+            background: #6C5CE7;
+            color: white;
+            border-color: #5A4AD1;
+            box-shadow: 0 2px 6px rgba(108, 92, 231, 0.3);
+        }
+
+        .bet-input-group {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 12px;
+        }
+
+        .bet-input-group input {
+            flex: 1;
+            padding: 10px;
+            border: 2px solid #DFE6E9;
+            border-radius: 10px;
+            font-size: 16px;
+            text-align: center;
+            font-weight: bold;
+        }
+
+        .roll-btn {
+            width: 100%;
+            padding: 12px;
+            background: linear-gradient(135deg, #6C5CE7, #8E44AD);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            box-shadow: 0 6px 15px rgba(108, 92, 231, 0.3);
+            transition: all 0.2s;
+        }
+
+        .roll-btn:disabled {
+            background: #B2BEC3;
+            cursor: not-allowed;
+            box-shadow: none;
+            transform: none;
+        }
+
+        .message-box {
+            margin-top: 12px;
+            padding: 10px;
+            border-radius: 8px;
+            font-weight: 600;
+            font-size: 13px;
+            min-height: 42px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .message-box.win { background: #E8F8F5; color: #27AE60; }
+        .message-box.lose { background: #FDEDEC; color: #E74C3C; }
+        .message-box.info { background: #EBF5FB; color: #2980B9; }
+
+        .martingale-card {
+            background: #FFF5F5;
+            border: 1px solid #FEB2B2;
+            border-radius: 12px;
+            padding: 10px;
+            margin-top: 10px;
+            display: none;
+            text-align: left;
+        }
+
+        .martingale-card.show { display: block; }
+
+        .martingale-action-btn {
+            background: #E53E3E;
+            color: white;
+            border: none;
+            padding: 6px 12px;
+            border-radius: 8px;
+            font-weight: bold;
+            font-size: 12px;
+            cursor: pointer;
+            transition: all 0.2s;
+            margin-top: 6px;
+            width: 100%;
+        }
+
+        .copy-btn {
+            padding: 4px 10px;
+            font-size: 11px;
+            font-weight: bold;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+        }
+        .copy-btn.kbz { background: #005691; color: white; }
+        .copy-btn.wave { background: #FFD400; color: black; }
+
+        /* Modal Styles */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.6);
+            backdrop-filter: blur(4px);
+            justify-content: center;
+            align-items: center;
+            z-index: 100;
+        }
+
+        .modal-content {
+            background: white;
+            padding: 25px;
+            border-radius: 20px;
+            width: 90%;
+            max-width: 400px;
+            text-align: left;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        .modal-header h3 { font-size: 18px; color: #2D3436; }
+        .close-btn { font-size: 20px; cursor: pointer; border: none; background: none; }
+
+        .payment-option {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px;
+            border: 2px solid #E4E7EB;
+            border-radius: 12px;
+            margin-bottom: 10px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .payment-option:hover, .payment-option.active {
+            border-color: var(--primary);
+            background: #F8F9FA;
+        }
+
+        .payment-badge {
+            width: 38px; height: 38px;
+            border-radius: 8px;
+            display: flex; align-items: center; justify-content: center;
+            font-weight: bold; color: white; font-size: 12px;
+            flex-shrink: 0;
+        }
+
+        .kbz { background: #005691; }
+        .wave { background: #FFD400; color: #000; }
+
+        .form-group { margin-bottom: 12px; }
+        .form-group label { display: block; font-size: 12px; font-weight: 600; color: #636E72; margin-bottom: 4px; }
+        .form-group input { width: 100%; padding: 10px; border: 1px solid #CCC; border-radius: 8px; font-size: 14px; }
+
+        .submit-btn {
+            width: 100%;
+            padding: 12px;
+            background: var(--success);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 15px;
+            font-weight: bold;
+            cursor: pointer;
+            margin-top: 10px;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- PLAYER INTERFACE -->
+    <div id="player-view" class="player-wrapper">
+        <div class="container">
+            <div class="wallet-card">
+                <!-- 🔥 ADMIN BUTTON WITH NOTIFICATION BADGE 🔥 -->
+                <button class="admin-quick-btn" onclick="openAdminView()">
+                    👑 Admin <span id="adminNotifBadge" class="notif-badge" style="display:none;">0</span>
+                </button>
+
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px; padding-right: 85px;">
+                    <div class="wallet-title">လက်ကျန် ငွေပမာဏ</div>
+                    <div style="font-size: 11px; color: #FDCB6E; background: rgba(255,255,255,0.12); padding: 2px 8px; border-radius: 10px; font-weight: bold;">🆔 <span id="displayUID">UID-000000</span></div>
+                </div>
+                <div class="balance-display"><span id="userBalance">5,000</span> <small style="font-size: 16px;">Ks</small></div>
+                <div class="wallet-actions">
+                    <button class="wallet-btn btn-deposit" onclick="openModal('depositModal')">+ ငွေသွင်းမည်</button>
+                    <button class="wallet-btn btn-withdraw" onclick="openModal('withdrawModal')">- ငွေထုတ်မည်</button>
+                </div>
+            </div>
+
+            <h1>🎲 အန်စာတုံး ခန့်မှန်းဂိမ်း</h1>
+            <p style="font-size: 12px; color: #636E72; margin-bottom: 10px;">
+                ဂဏန်းသီးသန့် (<strong>၃ ဆ</strong>) | အကြီး/အသေး (<strong>၁ ဆ</strong>)
+            </p>
+
+            <!-- 3D DICE AREA -->
+            <div class="dice-area" id="diceContainer">
+                <div class="dice" id="dice">
+                    <div class="dice-face face-1"><div class="dot red"></div></div>
+                    <div class="dice-face face-2"><div class="dot"></div><div class="dot"></div></div>
+                    <div class="dice-face face-3"><div class="dot"></div><div class="dot"></div><div class="dot"></div></div>
+                    <div class="dice-face face-4"><div class="dot red"></div><div class="dot red"></div><div class="dot red"></div><div class="dot red"></div></div>
+                    <div class="dice-face face-5"><div class="dot"></div><div class="dot"></div><div class="dot"></div><div class="dot"></div><div class="dot"></div></div>
+                    <div class="dice-face face-6"><div class="dot"></div><div class="dot"></div><div class="dot"></div><div class="dot"></div><div class="dot"></div><div class="dot"></div></div>
+                </div>
+                <div class="dice-shadow"></div>
+            </div>
+
+            <div>
+                <div class="section-label">၁။ အကြီး / အသေး ရွေးရန် (၁ ဆ ရမည်):</div>
+                <div class="big-small-selector">
+                    <button class="bs-btn" id="btn-small" onclick="selectBet('small')">
+                        🔹 အသေး
+                        <span class="sub">(1, 2, 3)</span>
+                    </button>
+                    <button class="bs-btn" id="btn-big" onclick="selectBet('big')">
+                        🔸 အကြီး
+                        <span class="sub">(4, 5, 6)</span>
+                    </button>
+                </div>
+
+                <div class="section-label">၂။ သို့မဟုတ် ဂဏန်းသီးသန့် ရွေးရန် (၃ ဆ ရမည်):</div>
+                <div class="number-selector">
+                    <button class="num-btn" onclick="selectBet('number', 1)">1</button>
+                    <button class="num-btn" onclick="selectBet('number', 2)">2</button>
+                    <button class="num-btn" onclick="selectBet('number', 3)">3</button>
+                    <button class="num-btn" onclick="selectBet('number', 4)">4</button>
+                    <button class="num-btn" onclick="selectBet('number', 5)">5</button>
+                    <button class="num-btn" onclick="selectBet('number', 6)">6</button>
+                </div>
+
+                <div class="section-label">၃။ လောင်းကြေး ပမာဏ ရွေးရန် (Quick Bet):</div>
+                <div class="quick-bet-grid">
+                    <button type="button" class="quick-bet-btn" onclick="setBetAmount(100)">100 Ks</button>
+                    <button type="button" class="quick-bet-btn" onclick="setBetAmount(500)">500 Ks</button>
+                    <button type="button" class="quick-bet-btn active" onclick="setBetAmount(1000)">1000 Ks</button>
+                    <button type="button" class="quick-bet-btn" onclick="setBetAmount(1500)">1500 Ks</button>
+                    <button type="button" class="quick-bet-btn" onclick="setBetAmount(3000)">3000 Ks</button>
+                    <button type="button" class="quick-bet-btn" onclick="s
